@@ -1,8 +1,6 @@
-name: Deploy to GitHub Pages
+name: Publish production website
 
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -18,10 +16,18 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Check out repository
+      - name: Check out the preview repository
         uses: actions/checkout@v7
+        with:
+          repository: AusdauerwerkeV/Webseite
+          ref: main
+          path: preview
+      - name: Set the production domain
+        run: printf 'www.ausdauerwerk-ev.de' > preview/public/CNAME
       - name: Build Astro site
         uses: withastro/action@v6
+        with:
+          path: preview
 
   deploy:
     needs: build
